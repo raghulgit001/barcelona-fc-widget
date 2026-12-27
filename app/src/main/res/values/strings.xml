@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Barcelona FC</string>
-    <string name="widget_desc">Upcoming Barcelona FC match in IST, live countdown, 24h post-match result, tap to open.</string>
+    <string name="widget_desc">4×2 glass card · Both club crests, IST kickoff, live countdown, 24h result hold.</string>
+    <string name="widget_desc_compact">4×1 compact bar · Dual crests, IST kickoff, countdown/score, tap to open.</string>
 </resources>

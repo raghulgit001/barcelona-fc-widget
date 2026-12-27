@@ -103,20 +103,30 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
             return try {
                 val appContext = context.applicationContext ?: context
                 val manager = AppWidgetManager.getInstance(appContext)
-                val ids = manager.getAppWidgetIds(
+                val standardIds = manager.getAppWidgetIds(
                     ComponentName(appContext, BarcelonaWidgetProvider::class.java)
                 )
-                if (ids.isEmpty()) return null
+                val compactIds = manager.getAppWidgetIds(
+                    ComponentName(appContext, BarcelonaCompactWidgetProvider::class.java)
+                )
+                if (standardIds.isEmpty() && compactIds.isEmpty()) return null
 
                 val now = System.currentTimeMillis()
                 val fixtures = FixtureRepository.loadFixtures(appContext)
                 val state = FixtureRepository.resolveState(fixtures, now)
 
-                for (id in ids) {
+                for (id in standardIds) {
                     try {
                         updateSingleWidget(appContext, manager, id, state, now)
                     } catch (e: Exception) {
-                        Log.e(TAG, "Failed updating widget $id", e)
+                        Log.e(TAG, "Failed updating 4x2 widget $id", e)
+                    }
+                }
+                for (id in compactIds) {
+                    try {
+                        updateSingleCompactWidget(appContext, manager, id, state, now)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed updating 4x1 widget $id", e)
                     }
                 }
 
@@ -132,6 +142,85 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
                 Log.e(TAG, "updateAllWidgets failed", e)
                 e.localizedMessage ?: e.javaClass.simpleName
             }
+        }
+
+        private fun compactTeamCode(name: String): String {
+            return when {
+                name.contains("Barcelona", true) -> "BARCA"
+                name.contains("Espanyol", true) -> "ESPANYOL"
+                name.contains("Atlético", true) || name.contains("Atletico", true) -> "ATLÉTICO"
+                name.contains("Real Sociedad", true) -> "SOCIEDAD"
+                name.contains("Real Madrid", true) -> "R. MADRID"
+                name.contains("Manchester City", true) -> "MAN CITY"
+                else -> name.uppercase(Locale.ENGLISH)
+            }
+        }
+
+        private fun updateSingleCompactWidget(
+            context: Context,
+            manager: AppWidgetManager,
+            appWidgetId: Int,
+            state: WidgetDisplayState?,
+            nowMillis: Long
+        ) {
+            val views = RemoteViews(context.packageName, R.layout.barcelona_widget_compact)
+
+            val targetId = state?.fixture?.detailId ?: "esp-bar"
+            val launchIntent = Intent(context, MainActivity::class.java).apply {
+                action = Intent.ACTION_VIEW
+                data = Uri.parse("barcelonafc://match?id=$targetId")
+                putExtra(EXTRA_MATCH_ID, targetId)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val pendingIntent = PendingIntent.getActivity(context, 2000 + appWidgetId, launchIntent, pendingFlags)
+            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
+            if (state == null) {
+                views.setTextViewText(R.id.tv_compact_title, "BARCELONA FC")
+                views.setTextViewText(R.id.tv_compact_sub, "Tap to open Match Center")
+                views.setTextViewText(R.id.tv_compact_value, "OPEN")
+                manager.updateAppWidget(appWidgetId, views)
+                return
+            }
+
+            val f = state.fixture
+            val shortComp = f.comp.substringBefore(" ·").uppercase(Locale.ENGLISH)
+            val istShort = if (f.timeTbc) {
+                istDateOnly().format(Date(f.kickoffMillis))
+            } else {
+                istFormat().format(Date(f.kickoffMillis))
+            }
+            views.setImageViewResource(R.id.iv_home_crest, crestResForTeam(f.home))
+            views.setImageViewResource(R.id.iv_away_crest, crestResForTeam(f.away))
+            views.setTextViewText(R.id.tv_compact_title, "${compactTeamCode(f.home)} vs ${compactTeamCode(f.away)}")
+            views.setTextViewText(R.id.tv_compact_sub, "$shortComp · $istShort")
+
+            when (state.mode) {
+                WidgetMode.COUNTDOWN -> {
+                    val remaining = (f.kickoffMillis - nowMillis).coerceAtLeast(0L)
+                    views.setTextViewText(R.id.tv_compact_pill, "NEXT")
+                    views.setTextColor(R.id.tv_compact_pill, Color.parseColor("#FDE047"))
+                    views.setTextColor(R.id.tv_compact_value, Color.parseColor("#FFFFFF"))
+                    views.setTextViewText(R.id.tv_compact_value, formatCountdownText(remaining))
+                }
+                WidgetMode.LIVE -> {
+                    val liveMin = ((nowMillis - f.kickoffMillis) / 60_000L).coerceIn(1L, 90L)
+                    views.setTextViewText(R.id.tv_compact_pill, "● LIVE")
+                    views.setTextColor(R.id.tv_compact_pill, Color.parseColor("#FCA5A5"))
+                    views.setTextColor(R.id.tv_compact_value, Color.parseColor("#FCA5A5"))
+                    views.setTextViewText(R.id.tv_compact_value, "${liveMin}'")
+                }
+                WidgetMode.RESULT_HOLD -> {
+                    val outcome = f.barcaOutcome ?: "FT"
+                    views.setTextViewText(R.id.tv_compact_pill, "FT · $outcome")
+                    views.setTextColor(R.id.tv_compact_pill, Color.parseColor("#6EE7B7"))
+                    views.setTextColor(R.id.tv_compact_value, Color.parseColor("#6EE7B7"))
+                    views.setTextViewText(R.id.tv_compact_value, f.resultSummary)
+                }
+            }
+
+            manager.updateAppWidget(appWidgetId, views)
         }
 
         private fun updateSingleWidget(

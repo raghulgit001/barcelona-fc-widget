@@ -46,5 +46,21 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/barcelona_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".BarcelonaCompactWidgetProvider"
+            android:exported="true"
+            android:label="Barcelona FC (4×1 Compact)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.barcelonafc.tracker.ACTION_WIDGET_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/barcelona_widget_compact_info" />
+        </receiver>
     </application>
 </manifest>
