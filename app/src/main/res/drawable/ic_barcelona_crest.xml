@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="33dp"
+    android:viewportWidth="100"
+    android:viewportHeight="104">
+
+    <!-- Outer gold shield with black border -->
+    <path
+        android:fillColor="#EDBB00"
+        android:strokeColor="#111111"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:pathData="M50,5 C58,11 71,10 81,6 C81,17 87,26 95,34 C91,43 90,49 90,56 C90,79 73,91 50,99 C27,91 10,79 10,56 C10,49 9,43 5,34 C13,26 19,17 19,6 C29,10 42,11 50,5 Z" />
+
+    <group>
+        <clip-path android:pathData="M50,11 C57,16 69,15 77,12 C77,20 82,28 89,35 C86,43 85,48 85,56 C85,75 70,86 50,93 C30,86 15,75 15,56 C15,48 14,43 11,35 C18,28 23,20 23,12 C31,15 43,16 50,11 Z" />
+
+        <!-- Top-left: St. George's Cross (red cross on white) -->
+        <path android:fillColor="#FFFFFF" android:pathData="M0,0 H50 V44 H0 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M27,0 H35.5 V44 H27 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M0,23 H50 V31.5 H0 Z" />
+
+        <!-- Top-right: Catalan Senyera (4 red stripes on yellow) -->
+        <path android:fillColor="#FFCE00" android:pathData="M50,0 H100 V44 H50 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M55,0 H60 V44 H55 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M64,0 H69 V44 H64 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M73,0 H78 V44 H73 Z" />
+        <path android:fillColor="#DB0030" android:pathData="M82,0 H87 V44 H82 Z" />
+
+        <!-- Center vertical divider -->
+        <path android:fillColor="#111111" android:pathData="M49,0 H51 V44 H49 Z" />
+
+        <!-- Middle gold band -->
+        <path
+            android:fillColor="#EDBB00"
+            android:strokeColor="#111111"
+            android:strokeWidth="2.2"
+            android:pathData="M0,42.5 H100 V57 H0 Z" />
+
+        <!-- Crisp vector letters: F C B -->
+        <!-- F -->
+        <path android:fillColor="#111111" android:pathData="M34.5,45.5 H42.5 V47.5 H37 V49.1 H41.5 V51 H37 V54.5 H34.5 Z" />
+        <!-- C -->
+        <path android:fillColor="#111111" android:pathData="M52.8,47.8 C51.9,46.9 50.8,46.5 49.6,46.5 C47.1,46.5 45.4,48.0 45.4,50.0 C45.4,52.0 47.1,53.5 49.6,53.5 C50.9,53.5 52.0,53.0 52.9,52.1 L54.3,53.4 C53.1,54.6 51.5,55.2 49.5,55.2 C45.8,55.2 43.0,53.0 43.0,50.0 C43.0,47.0 45.8,44.8 49.5,44.8 C51.4,44.8 53.0,45.4 54.2,46.5 Z" />
+        <!-- B -->
+        <path android:fillColor="#111111" android:pathData="M56.5,45.5 H61.8 C64.0,45.5 65.4,46.5 65.4,48.0 C65.4,49.0 64.7,49.8 63.6,50.0 C65.0,50.2 65.9,51.0 65.9,52.2 C65.9,53.7 64.4,54.5 62.0,54.5 H56.5 Z M59.0,49.2 H61.4 C62.5,49.2 63.1,48.8 63.1,48.1 C63.1,47.5 62.5,47.1 61.4,47.1 H59.0 Z M59.0,52.9 H61.8 C62.9,52.9 63.5,52.5 63.5,51.8 C63.5,51.1 62.9,50.7 61.8,50.7 H59.0 Z" />
+
+        <!-- Bottom Blaugrana vertical stripes -->
+        <path android:fillColor="#004D98" android:pathData="M0,57 H100 V102 H0 Z" />
+        <path android:fillColor="#A50044" android:pathData="M24.3,57 H34.6 V102 H24.3 Z" />
+        <path android:fillColor="#A50044" android:pathData="M44.9,57 H55.1 V102 H44.9 Z" />
+        <path android:fillColor="#A50044" android:pathData="M65.4,57 H75.7 V102 H65.4 Z" />
+
+        <!-- Classic golden football -->
+        <path
+            android:fillColor="#F2B705"
+            android:strokeColor="#111111"
+            android:strokeWidth="2.0"
+            android:pathData="M50,64 A10.5,10.5 0 1,1 49.99,64 Z" />
+        <path
+            android:strokeColor="#111111"
+            android:strokeWidth="1.3"
+            android:fillColor="#00000000"
+            android:pathData="M40.5,70 C46,72 54,72 59.5,70 M40.5,79 C46,77 54,77 59.5,79 M50,64 C47,71 47,78 50,85 M50,64 C53,71 53,78 50,85" />
+    </group>
+
+    <!-- Crisp inner contour -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#111111"
+        android:strokeWidth="2.0"
+        android:pathData="M50,11 C57,16 69,15 77,12 C77,20 82,28 89,35 C86,43 85,48 85,56 C85,75 70,86 50,93 C30,86 15,75 15,56 C15,48 14,43 11,35 C18,28 23,20 23,12 C31,15 43,16 50,11 Z" />
+</vector>

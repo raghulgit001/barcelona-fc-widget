@@ -1,0 +1,93 @@
+[
+  {
+    "id": "bar-rso",
+    "comp": "La Liga · MD17",
+    "home": "Barcelona FC",
+    "away": "Real Sociedad",
+    "venue": "Spotify Camp Nou",
+    "kickoffUtc": "2026-12-19T20:00:00Z",
+    "scoreH": 3,
+    "scoreA": 0,
+    "detailId": "bar-rso"
+  },
+  {
+    "id": "esp-bar",
+    "comp": "La Liga · MD18",
+    "home": "Espanyol",
+    "away": "Barcelona FC",
+    "venue": "RCDE Stadium",
+    "kickoffUtc": "2027-01-02T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "esp-bar"
+  },
+  {
+    "id": "osa-bar",
+    "comp": "La Liga · MD19",
+    "home": "Osasuna",
+    "away": "Barcelona FC",
+    "venue": "El Sadar, Pamplona",
+    "kickoffUtc": "2027-01-10T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "esp-bar",
+    "timeTbc": true
+  },
+  {
+    "id": "bar-elc",
+    "comp": "La Liga · MD20",
+    "home": "Barcelona FC",
+    "away": "Elche",
+    "venue": "Spotify Camp Nou",
+    "kickoffUtc": "2027-01-17T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "esp-bar",
+    "timeTbc": true
+  },
+  {
+    "id": "scp-bar",
+    "comp": "Champions League · MD7",
+    "home": "Sporting CP",
+    "away": "Barcelona FC",
+    "venue": "Estádio José Alvalade, Lisbon",
+    "kickoffUtc": "2027-01-20T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "bar-mci"
+  },
+  {
+    "id": "bar-com",
+    "comp": "Champions League · MD8",
+    "home": "Barcelona FC",
+    "away": "Como 1907",
+    "venue": "Spotify Camp Nou",
+    "kickoffUtc": "2027-01-27T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "bar-mci"
+  },
+  {
+    "id": "bar-val",
+    "comp": "La Liga · MD22",
+    "home": "Barcelona FC",
+    "away": "Valencia",
+    "venue": "Spotify Camp Nou",
+    "kickoffUtc": "2027-01-31T20:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "bar-rso",
+    "timeTbc": true
+  },
+  {
+    "id": "bar-atm-sc",
+    "comp": "Supercopa · Semi-Final 1",
+    "home": "Barcelona FC",
+    "away": "Atlético Madrid",
+    "venue": "Chobani Stadium, Istanbul",
+    "kickoffUtc": "2027-02-02T19:00:00Z",
+    "scoreH": null,
+    "scoreA": null,
+    "detailId": "bar-rso"
+  }
+]
