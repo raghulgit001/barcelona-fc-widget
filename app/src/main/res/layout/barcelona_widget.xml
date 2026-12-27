@@ -7,109 +7,133 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:paddingLeft="14dp"
+    android:paddingRight="14dp"
+    android:paddingTop="11dp"
+    android:paddingBottom="13dp">
 
-    <!-- Top row: Brand + Competition + Status Pill -->
+    <!-- Top row: Competition pill + Status badge -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/iv_crest"
-            android:layout_width="22dp"
-            android:layout_height="23dp"
-            android:layout_marginEnd="6dp"
-            android:contentDescription="Barcelona FC crest"
-            android:src="@drawable/ic_barcelona_crest" />
-
         <TextView
-            android:id="@+id/tv_brand"
+            android:id="@+id/tv_competition"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Barcelona FC"
-            android:textColor="#EDBB00"
-            android:textSize="12sp"
+            android:background="@drawable/pill_bg"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:paddingLeft="10dp"
+            android:paddingTop="3dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="3dp"
+            android:shadowColor="#80000000"
+            android:shadowDy="1"
+            android:shadowRadius="2"
+            android:text="LA LIGA · MD18"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tv_competition"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="La Liga · MD18"
-            android:textColor="#CCFFFFFF"
-            android:textSize="11sp" />
+            android:text="" />
 
         <TextView
             android:id="@+id/tv_status_pill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/pill_bg"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:paddingTop="2dp"
-            android:paddingBottom="2dp"
+            android:fontFamily="sans-serif-black"
+            android:paddingLeft="10dp"
+            android:paddingTop="3dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="3dp"
+            android:shadowColor="#80000000"
+            android:shadowDy="1"
+            android:shadowRadius="2"
             android:text="NEXT"
-            android:textColor="#FFFFFF"
-            android:textSize="10sp"
+            android:textColor="#FDE047"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Middle row: Matchup + Countdown / Score -->
+    <!-- Center 3D Matchup Showcase: HOME CREST | COUNTDOWN/SCORE | AWAY CREST -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <!-- Home Team Column -->
+        <LinearLayout
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@drawable/crest_pedestal"
+                android:padding="7dp">
+
+                <ImageView
+                    android:id="@+id/iv_home_crest"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Home team crest"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/crest_espanyol" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_home_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-black"
+                android:maxLines="1"
+                android:shadowColor="#99000000"
+                android:shadowDy="1.5"
+                android:shadowRadius="3"
+                android:text="ESPANYOL"
+                android:textColor="#FFFFFF"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Center Countdown / Score Hero -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tv_match_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="Espanyol vs Barcelona FC"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_kickoff_ist"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:text="Sun, 03 Jan · 1:30 AM IST"
-                android:textColor="#DDE2E8F0"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:gravity="end"
-            android:orientation="vertical">
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingLeft="4dp"
+            android:paddingRight="4dp">
 
             <TextView
                 android:id="@+id/tv_countdown_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.08"
+                android:shadowColor="#80000000"
+                android:shadowDy="1"
+                android:shadowRadius="2"
                 android:text="KICKOFF IN"
-                android:textColor="#99FFFFFF"
-                android:textSize="9sp"
+                android:textColor="#E2E8F0"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
             <Chronometer
@@ -117,28 +141,89 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:textColor="#FCD34D"
-                android:textSize="16sp"
+                android:shadowColor="#B3000000"
+                android:shadowDy="2"
+                android:shadowRadius="5"
+                android:textColor="#FFFFFF"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tv_result_score"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
+                android:fontFamily="sans-serif-black"
+                android:shadowColor="#B3000000"
+                android:shadowDy="2"
+                android:shadowRadius="5"
                 android:text="3 – 0"
-                android:textColor="#6EE7B7"
-                android:textSize="19sp"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tv_kickoff_ist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="1"
+                android:shadowColor="#80000000"
+                android:shadowDy="1"
+                android:shadowRadius="2"
+                android:text="Sun, 03 Jan · 1:30 AM IST"
+                android:textColor="#FDE047"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Away Team Column -->
+        <LinearLayout
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:background="@drawable/crest_pedestal"
+                android:padding="7dp">
+
+                <ImageView
+                    android:id="@+id/iv_away_crest"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Away team crest"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/crest_barcelona" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_away_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-black"
+                android:maxLines="1"
+                android:shadowColor="#99000000"
+                android:shadowDy="1.5"
+                android:shadowRadius="3"
+                android:text="BARCELONA"
+                android:textColor="#FFFFFF"
+                android:textSize="11.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Bottom row: Venue + Tap hint -->
+    <!-- Bottom bar: Venue + Tap cue -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -148,17 +233,25 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
             android:maxLines="1"
+            android:shadowColor="#80000000"
+            android:shadowDy="1"
+            android:shadowRadius="2"
             android:text="RCDE Stadium"
-            android:textColor="#99FFFFFF"
-            android:textSize="10sp" />
+            android:textColor="#E2E8F0"
+            android:textSize="10.5sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tap to open →"
-            android:textColor="#CCFFFFFF"
-            android:textSize="10sp"
+            android:fontFamily="sans-serif-medium"
+            android:shadowColor="#80000000"
+            android:shadowDy="1"
+            android:shadowRadius="2"
+            android:text="Tap for Match Center →"
+            android:textColor="#FFFFFF"
+            android:textSize="10.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

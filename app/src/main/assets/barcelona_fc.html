@@ -144,48 +144,7 @@
         <div class="flex items-center gap-3 min-w-0">
           <!-- Accurate FC Barcelona crest SVG -->
           <div class="shrink-0 w-12 h-12 flex items-center justify-center">
-            <svg viewBox="0 0 100 104" class="w-12 h-12 drop-shadow-sm" aria-label="FC Barcelona crest">
-              <defs>
-                <clipPath id="fcb-hdr-clip">
-                  <path d="M50 11 C57 16 69 15 77 12 C77 20 82 28 89 35 C86 43 85 48 85 56 C85 75 70 86 50 93 C30 86 15 75 15 56 C15 48 14 43 11 35 C18 28 23 20 23 12 C31 15 43 16 50 11 Z"/>
-                </clipPath>
-              </defs>
-              <path d="M50 5 C58 11 71 10 81 6 C81 17 87 26 95 34 C91 43 90 49 90 56 C90 79 73 91 50 99 C27 91 10 79 10 56 C10 49 9 43 5 34 C13 26 19 17 19 6 C29 10 42 11 50 5 Z"
-                    fill="#EDBB00" stroke="#111111" stroke-width="2.4" stroke-linejoin="round"/>
-              <g clip-path="url(#fcb-hdr-clip)">
-                <!-- Top-left: St. George's Cross (red cross on white) -->
-                <rect x="0" y="0" width="50" height="44" fill="#FFFFFF"/>
-                <rect x="27" y="0" width="8.5" height="44" fill="#DB0030"/>
-                <rect x="0" y="23" width="50" height="8.5" fill="#DB0030"/>
-                <!-- Top-right: Catalan Senyera (4 red stripes on gold) -->
-                <rect x="50" y="0" width="50" height="44" fill="#FFCE00"/>
-                <rect x="55" y="0" width="5" height="44" fill="#DB0030"/>
-                <rect x="64" y="0" width="5" height="44" fill="#DB0030"/>
-                <rect x="73" y="0" width="5" height="44" fill="#DB0030"/>
-                <rect x="82" y="0" width="5" height="44" fill="#DB0030"/>
-                <line x1="50" y1="0" x2="50" y2="44" stroke="#111111" stroke-width="2.2"/>
-                <!-- Middle gold band with FCB -->
-                <rect x="0" y="42.5" width="100" height="14.5" fill="#EDBB00" stroke="#111111" stroke-width="2.2"/>
-                <text x="50" y="54.2" text-anchor="middle" font-size="13" font-weight="900" fill="#111111" letter-spacing="1.2" font-family="Arial Black, Impact, system-ui, sans-serif">FCB</text>
-                <!-- Bottom Blaugrana stripes -->
-                <rect x="0" y="57" width="100" height="45" fill="#004D98"/>
-                <rect x="14" y="57" width="10.3" height="45" fill="#004D98"/>
-                <rect x="24.3" y="57" width="10.3" height="45" fill="#A50044"/>
-                <rect x="34.6" y="57" width="10.3" height="45" fill="#004D98"/>
-                <rect x="44.9" y="57" width="10.2" height="45" fill="#A50044"/>
-                <rect x="55.1" y="57" width="10.3" height="45" fill="#004D98"/>
-                <rect x="65.4" y="57" width="10.3" height="45" fill="#A50044"/>
-                <rect x="75.7" y="57" width="10.3" height="45" fill="#004D98"/>
-                <!-- Classic golden football -->
-                <circle cx="50" cy="74.5" r="10.5" fill="#F2B705" stroke="#111111" stroke-width="2"/>
-                <path d="M40.5 70 C46 72 54 72 59.5 70" fill="none" stroke="#111111" stroke-width="1.3"/>
-                <path d="M40.5 79 C46 77 54 77 59.5 79" fill="none" stroke="#111111" stroke-width="1.3"/>
-                <path d="M50 64 C47 71 47 78 50 85" fill="none" stroke="#111111" stroke-width="1.3"/>
-                <path d="M50 64 C53 71 53 78 50 85" fill="none" stroke="#111111" stroke-width="1.3"/>
-              </g>
-              <path d="M50 11 C57 16 69 15 77 12 C77 20 82 28 89 35 C86 43 85 48 85 56 C85 75 70 86 50 93 C30 86 15 75 15 56 C15 48 14 43 11 35 C18 28 23 20 23 12 C31 15 43 16 50 11 Z"
-                    fill="none" stroke="#111111" stroke-width="2"/>
-            </svg>
+            <img src="crests/crest_barcelona.png" alt="FC Barcelona" class="w-12 h-12 object-contain drop-shadow-md" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -488,13 +447,16 @@
         </svg>`;
     }
 
+    const CREST_FILES = {"FC Barcelona": "barcelona", "Barcelona FC": "barcelona", "Real Sociedad": "real_sociedad", "Manchester City": "man_city", "Real Zaragoza": "real_zaragoza", "Espanyol": "espanyol", "Osasuna": "osasuna", "Elche": "elche", "Sporting CP": "sporting_cp", "Como 1907": "como", "Valencia": "valencia", "Atlético Madrid": "atletico_madrid", "Málaga": "malaga", "Celta Vigo": "celta_vigo", "Deportivo": "deportivo", "Villarreal": "villarreal", "Sabah": "sabah", "Alavés": "alaves", "Real Madrid": "real_madrid", "PSG": "psg", "Real Betis": "real_betis", "Galatasaray": "galatasaray", "Getafe": "getafe", "Sevilla": "sevilla", "Racing Santander": "racing_santander", "Levante": "levante", "Feyenoord": "feyenoord", "Rayo Vallecano": "rayo_vallecano", "Athletic Club": "athletic_club", "Aston Villa": "aston_villa"};
     function badgeSVG(name, size = 40) {
-      if (name === 'FC Barcelona' || name === 'Barcelona FC') return barcaCrestSVG(size);
+      const key = CREST_FILES[name];
+      if (key) {
+        return `<img src="crests/crest_${key}.png" alt="${name}" width="${size}" height="${size}" style="width:${size}px;height:${size}px" class="shrink-0 object-contain drop-shadow-sm" />`;
+      }
       const b = TEAM_BADGES[name] || { short: name.slice(0, 3).toUpperCase(), bg: '#334155', fg: '#ffffff', stripe: '#64748b' };
       return `
         <svg viewBox="0 0 48 48" width="${size}" height="${size}" class="shrink-0 drop-shadow-sm" aria-label="${name}">
           <path d="M24 3 L42 10 V24 C42 35 33 42 24 46 C15 42 6 35 6 24 V10 Z" fill="${b.bg}" stroke="rgba(128,128,128,0.35)" stroke-width="1.5"/>
-          <path d="M24 3 L42 10 V17 L6 26 V10 Z" fill="${b.stripe}" opacity="0.28"/>
           <text x="24" y="29" text-anchor="middle" font-size="11.5" font-weight="800" fill="${b.fg}" font-family="system-ui, -apple-system, sans-serif">${b.short}</text>
         </svg>`;
     }

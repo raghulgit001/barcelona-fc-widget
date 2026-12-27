@@ -6,8 +6,8 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_barcelona_crest"
-        android:roundIcon="@drawable/ic_barcelona_crest"
+        android:icon="@drawable/crest_barcelona"
+        android:roundIcon="@drawable/crest_barcelona"
         android:label="Barcelona FC"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
