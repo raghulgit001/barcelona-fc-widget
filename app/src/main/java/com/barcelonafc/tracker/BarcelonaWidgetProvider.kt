@@ -9,8 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
-import android.os.SystemClock
+import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
@@ -21,15 +21,20 @@ import java.util.TimeZone
 class BarcelonaWidgetProvider : AppWidgetProvider() {
 
     companion object {
+        private const val TAG = "BarcelonaFCWidget"
         const val ACTION_WIDGET_REFRESH = "com.barcelonafc.tracker.ACTION_WIDGET_REFRESH"
         const val EXTRA_MATCH_ID = "extra_match_id"
+        private const val MINUTE_MILLIS = 60_000L
 
-        private val istFormat = SimpleDateFormat("EEE, dd MMM · h:mm a 'IST'", Locale.ENGLISH).apply {
-            timeZone = TimeZone.getTimeZone("Asia/Kolkata")
-        }
-        private val istDateOnly = SimpleDateFormat("EEE, dd MMM · Time TBC", Locale.ENGLISH).apply {
-            timeZone = TimeZone.getTimeZone("Asia/Kolkata")
-        }
+        private fun istFormat(): SimpleDateFormat =
+            SimpleDateFormat("EEE, dd MMM · h:mm a 'IST'", Locale.ENGLISH).apply {
+                timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+            }
+
+        private fun istDateOnly(): SimpleDateFormat =
+            SimpleDateFormat("EEE, dd MMM · Time TBC", Locale.ENGLISH).apply {
+                timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+            }
 
         private fun crestResForTeam(name: String): Int {
             val n = name.lowercase(Locale.ENGLISH)
@@ -81,21 +86,51 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        fun updateAllWidgets(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                ComponentName(context, BarcelonaWidgetProvider::class.java)
-            )
-            if (ids.isNotEmpty()) {
+        private fun formatCountdownText(remainingMillis: Long): String {
+            if (remainingMillis <= 0L) return "SOON"
+            val totalMinutes = (remainingMillis + 59_999L) / 60_000L
+            val days = totalMinutes / (24L * 60L)
+            val hours = (totalMinutes % (24L * 60L)) / 60L
+            val mins = totalMinutes % 60L
+            return when {
+                days > 0 -> String.format(Locale.ENGLISH, "%dd %02dh %02dm", days, hours, mins)
+                hours > 0 -> String.format(Locale.ENGLISH, "%dh %02dm", hours, mins)
+                else -> String.format(Locale.ENGLISH, "%dm left", mins.coerceAtLeast(1L))
+            }
+        }
+
+        fun updateAllWidgets(context: Context): String? {
+            return try {
+                val appContext = context.applicationContext ?: context
+                val manager = AppWidgetManager.getInstance(appContext)
+                val ids = manager.getAppWidgetIds(
+                    ComponentName(appContext, BarcelonaWidgetProvider::class.java)
+                )
+                if (ids.isEmpty()) return null
+
                 val now = System.currentTimeMillis()
-                val fixtures = FixtureRepository.loadFixtures(context)
+                val fixtures = FixtureRepository.loadFixtures(appContext)
                 val state = FixtureRepository.resolveState(fixtures, now)
+
                 for (id in ids) {
-                    updateSingleWidget(context, manager, id, state, now)
+                    try {
+                        updateSingleWidget(appContext, manager, id, state, now)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed updating widget $id", e)
+                    }
                 }
-                if (state != null) {
-                    scheduleTransitionRefresh(context, state.nextTransitionMillis)
+
+                // Refresh on the next minute tick OR phase transition (non-exact, never crashes)
+                val nextTick = if (state != null) {
+                    minOf(state.nextTransitionMillis, now + MINUTE_MILLIS)
+                } else {
+                    now + 30 * MINUTE_MILLIS
                 }
+                scheduleSafeRefresh(appContext, nextTick)
+                null
+            } catch (e: Exception) {
+                Log.e(TAG, "updateAllWidgets failed", e)
+                e.localizedMessage ?: e.javaClass.simpleName
             }
         }
 
@@ -107,12 +142,26 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
             nowMillis: Long
         ) {
             val views = RemoteViews(context.packageName, R.layout.barcelona_widget)
+
+            // Always bind tap-anywhere launch intent even if fixture data is empty
+            val targetId = state?.fixture?.detailId ?: "esp-bar"
+            val launchIntent = Intent(context, MainActivity::class.java).apply {
+                action = Intent.ACTION_VIEW
+                data = Uri.parse("barcelonafc://match?id=$targetId")
+                putExtra(EXTRA_MATCH_ID, targetId)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val pendingIntent = PendingIntent.getActivity(context, appWidgetId, launchIntent, pendingFlags)
+            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+
             if (state == null) {
                 views.setTextViewText(R.id.tv_competition, "BARCELONA FC")
                 views.setTextViewText(R.id.tv_home_name, "BARCELONA")
                 views.setTextViewText(R.id.tv_away_name, "TBD")
                 views.setImageViewResource(R.id.iv_home_crest, R.drawable.crest_barcelona)
-                views.setViewVisibility(R.id.chronometer_countdown, View.GONE)
+                views.setViewVisibility(R.id.tv_countdown, View.VISIBLE)
+                views.setTextViewText(R.id.tv_countdown, "OPEN APP")
                 views.setViewVisibility(R.id.tv_result_score, View.GONE)
                 manager.updateAppWidget(appWidgetId, views)
                 return
@@ -127,33 +176,31 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.tv_venue, f.venue)
 
             val istKickoff = if (f.timeTbc) {
-                istDateOnly.format(Date(f.kickoffMillis))
+                istDateOnly().format(Date(f.kickoffMillis))
             } else {
-                istFormat.format(Date(f.kickoffMillis))
+                istFormat().format(Date(f.kickoffMillis))
             }
             views.setTextViewText(R.id.tv_kickoff_ist, istKickoff)
 
             when (state.mode) {
                 WidgetMode.COUNTDOWN -> {
+                    val remaining = (f.kickoffMillis - nowMillis).coerceAtLeast(0L)
                     views.setTextViewText(R.id.tv_status_pill, "NEXT")
                     views.setTextColor(R.id.tv_status_pill, Color.parseColor("#FDE047"))
                     views.setTextViewText(R.id.tv_countdown_label, "KICKOFF IN")
                     views.setViewVisibility(R.id.tv_result_score, View.GONE)
-                    views.setViewVisibility(R.id.chronometer_countdown, View.VISIBLE)
-
-                    val remaining = (f.kickoffMillis - nowMillis).coerceAtLeast(0L)
-                    val base = SystemClock.elapsedRealtime() + remaining
-                    views.setChronometerCountDown(R.id.chronometer_countdown, true)
-                    views.setChronometer(R.id.chronometer_countdown, base, "%s", true)
+                    views.setViewVisibility(R.id.tv_countdown, View.VISIBLE)
+                    views.setTextViewText(R.id.tv_countdown, formatCountdownText(remaining))
                 }
 
                 WidgetMode.LIVE -> {
+                    val liveMin = ((nowMillis - f.kickoffMillis) / 60_000L).coerceIn(1L, 90L)
                     views.setTextViewText(R.id.tv_status_pill, "● LIVE")
                     views.setTextColor(R.id.tv_status_pill, Color.parseColor("#FCA5A5"))
                     views.setTextViewText(R.id.tv_countdown_label, "IN PROGRESS")
-                    views.setViewVisibility(R.id.chronometer_countdown, View.GONE)
+                    views.setViewVisibility(R.id.tv_countdown, View.GONE)
                     views.setViewVisibility(R.id.tv_result_score, View.VISIBLE)
-                    views.setTextViewText(R.id.tv_result_score, "LIVE")
+                    views.setTextViewText(R.id.tv_result_score, "${liveMin}'")
                 }
 
                 WidgetMode.RESULT_HOLD -> {
@@ -163,39 +210,28 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.tv_status_pill, pill)
                     views.setTextColor(R.id.tv_status_pill, Color.parseColor("#6EE7B7"))
                     views.setTextViewText(R.id.tv_countdown_label, "NEXT IN ~${hoursLeft}H")
-                    views.setViewVisibility(R.id.chronometer_countdown, View.GONE)
+                    views.setViewVisibility(R.id.tv_countdown, View.GONE)
                     views.setViewVisibility(R.id.tv_result_score, View.VISIBLE)
                     views.setTextViewText(R.id.tv_result_score, f.resultSummary)
                 }
             }
 
-            // Tap anywhere on the widget -> open MainActivity directly to this match page
-            val launchIntent = Intent(context, MainActivity::class.java).apply {
-                action = Intent.ACTION_VIEW
-                data = Uri.parse("barcelonafc://match?id=${f.detailId}")
-                putExtra(EXTRA_MATCH_ID, f.detailId)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            }
-            val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val pendingIntent = PendingIntent.getActivity(context, appWidgetId, launchIntent, pendingFlags)
-            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
-
             manager.updateAppWidget(appWidgetId, views)
         }
 
-        private fun scheduleTransitionRefresh(context: Context, triggerAtMillis: Long) {
-            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            val refreshIntent = Intent(context, BarcelonaWidgetProvider::class.java).apply {
-                action = ACTION_WIDGET_REFRESH
-            }
-            val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val pi = PendingIntent.getBroadcast(context, 1001, refreshIntent, pendingFlags)
-
-            val safeTrigger = triggerAtMillis.coerceAtLeast(System.currentTimeMillis() + 5_000L)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, safeTrigger, pi)
-            } else {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, safeTrigger, pi)
+        private fun scheduleSafeRefresh(context: Context, triggerAtMillis: Long) {
+            try {
+                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+                val refreshIntent = Intent(context, BarcelonaWidgetProvider::class.java).apply {
+                    action = ACTION_WIDGET_REFRESH
+                }
+                val pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                val pi = PendingIntent.getBroadcast(context, 1001, refreshIntent, pendingFlags)
+                val safeTrigger = triggerAtMillis.coerceAtLeast(System.currentTimeMillis() + 30_000L)
+                // Use non-exact alarm so Android 12-16 NEVER throws SecurityException
+                alarmManager.set(AlarmManager.RTC, safeTrigger, pi)
+            } catch (e: Exception) {
+                Log.w(TAG, "Non-exact refresh alarm skipped", e)
             }
         }
     }
@@ -208,13 +244,28 @@ class BarcelonaWidgetProvider : AppWidgetProvider() {
         updateAllWidgets(context)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle?
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        updateAllWidgets(context)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        when (intent.action) {
-            ACTION_WIDGET_REFRESH,
-            Intent.ACTION_BOOT_COMPLETED,
-            Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED -> updateAllWidgets(context)
+        try {
+            super.onReceive(context, intent)
+            when (intent.action) {
+                ACTION_WIDGET_REFRESH,
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED,
+                AppWidgetManager.ACTION_APPWIDGET_UPDATE -> updateAllWidgets(context)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "onReceive error for action=${intent.action}", e)
         }
     }
 }

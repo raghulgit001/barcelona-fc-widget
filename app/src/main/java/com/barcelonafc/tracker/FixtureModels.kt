@@ -1,6 +1,7 @@
 package com.barcelonafc.tracker
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONArray
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -47,41 +48,49 @@ data class WidgetDisplayState(
 )
 
 object FixtureRepository {
+    private const val TAG = "FixtureRepository"
     const val MATCH_DURATION_MILLIS = 2L * 60L * 60L * 1000L   // 2 hours (incl. HT & stoppage)
     const val RESULT_HOLD_MILLIS = 24L * 60L * 60L * 1000L     // 24 hours after FT
 
-    private val isoParser = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
+    private fun isoParser(): SimpleDateFormat =
+        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
+        }
 
     fun loadFixtures(context: Context): List<BarcaFixture> {
-        val raw = context.assets.open("fixtures.json").bufferedReader().use { it.readText() }
-        val arr = JSONArray(raw)
-        val out = mutableListOf<BarcaFixture>()
-        for (i in 0 until arr.length()) {
-            val o = arr.getJSONObject(i)
-            val ko = isoParser.parse(o.getString("kickoffUtc"))?.time ?: continue
-            out.add(
-                BarcaFixture(
-                    id = o.getString("id"),
-                    comp = o.getString("comp"),
-                    home = o.getString("home"),
-                    away = o.getString("away"),
-                    venue = o.getString("venue"),
-                    kickoffMillis = ko,
-                    scoreH = if (o.isNull("scoreH")) null else o.getInt("scoreH"),
-                    scoreA = if (o.isNull("scoreA")) null else o.getInt("scoreA"),
-                    detailId = o.optString("detailId", o.getString("id")),
-                    timeTbc = o.optBoolean("timeTbc", false)
+        return try {
+            val raw = context.assets.open("fixtures.json").bufferedReader().use { it.readText() }
+            val arr = JSONArray(raw)
+            val parser = isoParser()
+            val out = mutableListOf<BarcaFixture>()
+            for (i in 0 until arr.length()) {
+                val o = arr.getJSONObject(i)
+                val ko = parser.parse(o.getString("kickoffUtc"))?.time ?: continue
+                out.add(
+                    BarcaFixture(
+                        id = o.getString("id"),
+                        comp = o.getString("comp"),
+                        home = o.getString("home"),
+                        away = o.getString("away"),
+                        venue = o.getString("venue"),
+                        kickoffMillis = ko,
+                        scoreH = if (o.isNull("scoreH")) null else o.getInt("scoreH"),
+                        scoreA = if (o.isNull("scoreA")) null else o.getInt("scoreA"),
+                        detailId = o.optString("detailId", o.getString("id")),
+                        timeTbc = o.optBoolean("timeTbc", false)
+                    )
                 )
-            )
+            }
+            out.sortedBy { it.kickoffMillis }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed loading fixtures.json", e)
+            emptyList()
         }
-        return out.sortedBy { it.kickoffMillis }
     }
 
     /**
-     * Lifecycle rule requested by user:
-     * - Before kickoff: show opponent, competition, IST kickoff & live countdown.
+     * Lifecycle rule:
+     * - Before kickoff: show opponent, competition, IST kickoff & countdown.
      * - Kickoff to +2h: show LIVE status.
      * - +2h (FT) to +26h (+24h after FT): keep displaying the match result.
      * - After +26h: automatically move on to the next scheduled fixture.
